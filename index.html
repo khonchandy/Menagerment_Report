@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងរបាយការណ៍ - ខុន ចាន់ឌី (Khun Chandy RMS)</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts: Kantumruy Pro & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --primary-hover: #1e40af;
+            --secondary-color: #0d9488;
+            --bg-light: #f8fafc;
+            --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: #334155;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styling */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.25rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #38bdf8;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.8rem 1.25rem;
+            color: #94a3b8;
+            border-radius: 0.5rem;
+            margin: 0.25rem 0.75rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: #ffffff;
+            background-color: rgba(56, 189, 248, 0.15);
+            border-left: 4px solid #38bdf8;
+        }
+
+        .nav-link-custom i {
+            font-size: 1.2rem;
+        }
+
+        /* Main Content Styling */
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 1.75rem 2rem;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Header Navbar */
+        .top-navbar {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            padding: 0.8rem 1.5rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.75rem;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: #ffffff;
+            border: none;
+            border-radius: 0.85rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Custom Cards */
+        .custom-card {
+            background: #ffffff;
+            border: none;
+            border-radius: 0.85rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .table-custom th {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            white-space: nowrap;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        .table-custom td {
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        .badge-role {
+            padding: 0.35em 0.75em;
+            font-weight: 500;
+            border-radius: 0.4rem;
+        }
+
+        /* Custom Tabs */
+        .nav-tabs .nav-link {
+            font-weight: 600;
+            color: #64748b;
+            border: none;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            background: transparent;
+        }
+
+        /* Responsive Table Scroll */
+        .table-responsive-custom {
+            max-height: 650px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+
+        /* Modal Section Headers */
+        .modal-section-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.4rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Print styling */
+        @media print {
+            #sidebar, .top-navbar, .no-print {
+                display: none !important;
+            }
+            #main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+            .card, .custom-card {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+            }
+            .table-responsive-custom {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+        }
+
+        @media (max-width: 991px) {
+            #sidebar {
+                margin-left: -260px;
+            }
+            #sidebar.active {
+                margin-left: 0;
+            }
+            #main-content {
+                margin-left: 0;
+            }
+        }
+
+        .code-block {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.88rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Sidebar -->
+    <div id="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-journal-check text-info fs-3"></i>
+            <div>
+                <div class="lh-1">ប្រព័ន្ធគ្រប់គ្រងរបាយការណ៍</div>
+                <small class="text-muted fw-normal fs-7">លោក ខុន ចាន់ឌី (Khun Chandy RMS)</small>
+            </div>
+        </div>
+        
+        <div class="py-3">
+            <a href="#" class="nav-link-custom active" onclick="switchTab('dashboard')">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>ផ្ទាំងបញ្ជា (Dashboard)</span>
+            </a>
+            <a href="#" class="nav-link-custom" onclick="switchTab('reports')">
+                <i class="bi bi-file-earmark-text-fill"></i>
+                <span>គ្រប់គ្រងរបាយការណ៍ (១១ Columns)</span>
+            </a>
+            <a href="#" class="nav-link-custom" id="nav-users" onclick="switchTab('users')">
+                <i class="bi bi-people-fill"></i>
+                <span>គ្រប់គ្រងអ្នកប្រើប្រាស់ (Users)</span>
+            </a>
+            <a href="#" class="nav-link-custom" onclick="switchTab('search')">
+                <i class="bi bi-search"></i>
+                <span>ស្វែងរក & ត្រងទិន្នន័យ</span>
+            </a>
+            <a href="#" class="nav-link-custom" onclick="switchTab('analytics')">
+                <i class="bi bi-bar-chart-line-fill"></i>
+                <span>ស្ថិតិ & ទិន្នន័យ</span>
+            </a>
+            <div class="border-top border-secondary my-3 opacity-25"></div>
+            <a href="#" class="nav-link-custom text-info" onclick="switchTab('docs')">
+                <i class="bi bi-code-slash"></i>
+                <span>ឯកសារ DB & PHP Source Code</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Application Content Area -->
+    <div id="main-content">
+        
+        <!-- Header Navbar -->
+        <div class="top-navbar d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-light d-lg-none" onclick="toggleSidebar()">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <h5 class="mb-0 fw-bold text-dark" id="page-title">ផ្ទាំងបញ្ជាដើម (Dashboard)</h5>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Role Switcher Simulator -->
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-shield-lock text-primary"></i> តួនាទី:</span>
+                    <select class="form-select form-select-sm bg-light fw-bold" id="currentUserRole" onchange="changeRole(this.value)">
+                        <option value="Admin">Admin (លោក ខុន ចាន់ឌី)</option>
+                        <option value="Report Writer">Report Writer (អ្នកសរសេរ)</option>
+                        <option value="Viewer">Viewer (អ្នកមើល)</option>
+                    </select>
+                </div>
+
+                <!-- User Profile Dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-flex align-items-center gap-2 rounded-pill px-3" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle fs-6 text-primary"></i>
+                        <span class="fw-semibold" id="header-user-name">លោក ខុន ចាន់ឌី</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><a class="dropdown-item" href="#" onclick="switchTab('reports')"><i class="bi bi-journal me-2"></i>របាយការណ៍ខ្ញុំ</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="switchTab('docs')"><i class="bi bi-database-check me-2"></i>Database Schema</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i>ចាកចេញពីប្រព័ន្ធ</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 1: DASHBOARD ================= -->
+        <div id="tab-dashboard" class="tab-content-item">
+            <!-- Stat Cards Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-muted small fw-semibold">របាយការណ៍សរុប</div>
+                                <h3 class="fw-bold mb-0 mt-1" id="stat-total-reports">0</h3>
+                                <span class="badge bg-success-subtle text-success mt-2"><i class="bi bi-arrow-up-short"></i> បច្ចុប្បន្នភាព</span>
+                            </div>
+                            <div class="stat-icon bg-primary-subtle text-primary">
+                                <i class="bi bi-journal-text"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-muted small fw-semibold">អ្នកសរសេររបាយការណ៍</div>
+                                <h3 class="fw-bold mb-0 mt-1" id="stat-total-writers">0</h3>
+                                <span class="badge bg-info-subtle text-info mt-2">ក្រុមការងារសកម្ម</span>
+                            </div>
+                            <div class="stat-icon bg-info-subtle text-info">
+                                <i class="bi bi-people"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-muted small fw-semibold">សាលា/អង្គភាពដែលបានចុះ</div>
+                                <h3 class="fw-bold mb-0 mt-1" id="stat-total-schools">0</h3>
+                                <span class="badge bg-warning-subtle text-warning mt-2">ទិន្នន័យសង្កេត</span>
+                            </div>
+                            <div class="stat-icon bg-warning-subtle text-warning">
+                                <i class="bi bg-building"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-muted small fw-semibold">ស្ថានភាពត្រួតពិនិត្យ</div>
+                                <h3 class="fw-bold mb-0 mt-1">100%</h3>
+                                <span class="badge bg-success-subtle text-success mt-2">ផ្ទៀងផ្ទាត់រួច</span>
+                            </div>
+                            <div class="stat-icon bg-success-subtle text-success">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-8">
+                    <div class="custom-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i>ស្ថិតិរបាយការណ៍តាមខែនីមួយៗ</h6>
+                            <span class="badge bg-light text-dark">ប្រព័ន្ធ ខុន ចាន់ឌី</span>
+                        </div>
+                        <div style="height: 300px;">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-4">
+                    <div class="custom-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill text-teal me-2"></i>ការបែងចែកតាមក្រុមសកម្មភាព</h6>
+                        </div>
+                        <div style="height: 280px;" class="d-flex align-items-center justify-content-center">
+                            <canvas id="groupChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Reports Preview -->
+            <div class="custom-card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>របាយការណ៍បច្ចុប្បន្នភាពចុងក្រោយ</h6>
+                    <button class="btn btn-sm btn-outline-primary" onclick="switchTab('reports')">មើលទាំងអស់ (១១ Columns) <i class="bi bi-arrow-right"></i></button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ខែ</th>
+                                <th>ផែនការ</th>
+                                <th>ឈ្មោះក្រុម</th>
+                                <th>ឈ្មោះសាលា</th>
+                                <th>អ្នកទទួលខុសត្រូវ</th>
+                                <th>លេខទូរស័ព្ទ</th>
+                                <th>សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-reports-body">
+                            <!-- Populated via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 2: REPORT MANAGEMENT (11 COLUMNS) ================= -->
+        <div id="tab-reports" class="tab-content-item d-none">
+            <div class="custom-card p-3 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h6 class="fw-bold mb-1 text-primary"><i class="bi bi-table me-2"></i>ប្រព័ន្ធគ្រប់គ្រងរបាយការណ៍ - តាមកាឡោនទាំង ១១</h6>
+                        <small class="text-muted">លោកអ្នកអាចបញ្ចូល កែប្រែ (Edit) ពេលខុស និងបើកមើល (View) ព័ត៌មានលម្អិតបាន</small>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-primary btn-sm fw-semibold" id="btn-add-report" onclick="openReportModal()">
+                            <i class="bi bi-plus-circle me-1"></i> បញ្ចូលរបាយការណ៍ថ្មី
+                        </button>
+                        <button class="btn btn-outline-success btn-sm fw-semibold" onclick="exportToExcel()">
+                            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel (11 Columns)
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm fw-semibold" onclick="printReportList()">
+                            <i class="bi bi-printer me-1"></i> បោះពុម្ព (Print/PDF)
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <!-- Filter Bar -->
+                <div class="row g-2 mb-3">
+                    <div class="col-12 col-md-3">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" id="filter-search" placeholder="ស្វែងរកតាម សាលា, ផែនការ, អ្នកទទួលខុសត្រូវ..." onkeyup="applyFilters()">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm" id="filter-month" onchange="applyFilters()">
+                            <option value="">-- គ្រប់ខែ --</option>
+                            <option value="មករា (January)">មករា (January)</option>
+                            <option value="កុម្ភៈ (February)">កុម្ភៈ (February)</option>
+                            <option value="មីនា (March)">មីនា (March)</option>
+                            <option value="មេសា (April)">មេសា (April)</option>
+                            <option value="ឧសភា (May)">ឧសភា (May)</option>
+                            <option value="មិថុនា (June)">មិថុនា (June)</option>
+                            <option value="កក្កដា (July)">កក្កដា (July)</option>
+                            <option value="សីហា (August)">សីហា (August)</option>
+                            <option value="កញ្ញា (September)">កញ្ញា (September)</option>
+                            <option value="តុលា (October)">តុលា (October)</option>
+                            <option value="វិច្ឆិកា (November)">វិច្ឆិកា (November)</option>
+                            <option value="ធ្នូ (December)">ធ្នូ (December)</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm" id="filter-group" onchange="applyFilters()">
+                            <option value="">-- គ្រប់ក្រុម --</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <select class="form-select form-select-sm" id="filter-responsible" onchange="applyFilters()">
+                            <option value="">-- គ្រប់អ្នកទទួលខុសត្រូវ --</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2 d-flex">
+                        <button class="btn btn-sm btn-secondary w-100" onclick="resetFilters()"><i class="bi bi-arrow-counterclockwise me-1"></i> កំណត់ឡើងវិញ</button>
+                    </div>
+                </div>
+
+                <!-- Main 11 Columns Data Table -->
+                <div class="table-responsive-custom" id="print-area">
+                    <div class="text-center d-none no-print-title mb-3">
+                        <h4 class="fw-bold">របាយការណ៍សរុប - ប្រព័ន្ធគ្រប់គ្រងរបាយការណ៍ លោក ខុន ចាន់ឌី</h4>
+                        <p class="text-muted">កាលបរិច្ឆេទបោះពុម្ព: <span id="print-date"></span></p>
+                    </div>
+
+                    <table class="table table-bordered table-striped table-hover table-custom align-middle" id="main-reports-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Col 1: ខែ</th>
+                                <th>Col 2: ផែនការ</th>
+                                <th>Col 3: ឈ្មោះក្រុម</th>
+                                <th>Col 4: ឧទ្ទេសនាម</th>
+                                <th>Col 5: ឈ្មោះសាលា</th>
+                                <th>Col 6: របាយការណ៍សង្ខេប</th>
+                                <th>Col 7: ទិន្នន័យសង្កេតថ្នាក់</th>
+                                <th>Col 8: តារាងទិន្នន័យ</th>
+                                <th>Col 9: អ្នកទទួលខុសត្រូវ</th>
+                                <th>Col 10: លេខទូរស័ព្ទ</th>
+                                <th>Col 11: បំណែងចែកភារកិច្ច</th>
+                                <th class="no-print text-center" style="min-width: 110px;">សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-reports-body">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 3: USER MANAGEMENT ================= -->
+        <div id="tab-users" class="tab-content-item d-none">
+            <div class="custom-card p-3 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="fw-bold mb-1"><i class="bi bi-people-fill text-primary me-2"></i>គ្រប់គ្រងអ្នកប្រើប្រាស់ (User Management)</h6>
+                        <small class="text-muted">Admin (លោក ខុន ចាន់ឌី) អាចបង្កើត កែប្រែ ឬលុប User</small>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="btn-add-user" onclick="openUserModal()">
+                        <i class="bi bi-person-plus-fill me-1"></i> បង្កើត User ថ្មី
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>ឈ្មោះពេញ</th>
+                                <th>អ៊ីមែល</th>
+                                <th>អង្គភាព / ផ្នែក</th>
+                                <th>តួនាទី (Role)</th>
+                                <th>ស្ថានភាព</th>
+                                <th>សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 4: ADVANCED SEARCH ================= -->
+        <div id="tab-search" class="tab-content-item d-none">
+            <div class="custom-card p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-search text-info me-2"></i>ប្រព័ន្ធស្វែងរកកម្រិតខ្ពស់តាមកាឡោន</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label fw-semibold">ស្វែងរកតាម ខែ</label>
+                        <select class="form-select" id="adv-month" onchange="runAdvancedSearch()">
+                            <option value="">-- គ្រប់ខែ --</option>
+                            <option value="មករា (January)">មករា (January)</option>
+                            <option value="កុម្ភៈ (February)">កុម្ភៈ (February)</option>
+                            <option value="មីនា (March)">មីនា (March)</option>
+                            <option value="មេសា (April)">មេសា (April)</option>
+                            <option value="ឧសភា (May)">ឧសភា (May)</option>
+                            <option value="មិថុនា (June)">មិថុនា (June)</option>
+                            <option value="កក្កដា (July)">កក្កដា (July)</option>
+                            <option value="សីហា (August)">សីហា (August)</option>
+                            <option value="កញ្ញា (September)">កញ្ញា (September)</option>
+                            <option value="តុលា (October)">តុលា (October)</option>
+                            <option value="វិច្ឆិកា (November)">វិច្ឆិកា (November)</option>
+                            <option value="ធ្នូ (December)">ធ្នូ (December)</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label fw-semibold">ស្វែងរកតាម ឈ្មោះសាលា</label>
+                        <select class="form-select" id="adv-school" onchange="runAdvancedSearch()">
+                            <option value="">-- គ្រប់សាលា --</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label fw-semibold">ស្វែងរកតាម ឈ្មោះអ្នកទទួលខុសត្រូវ</label>
+                        <select class="form-select" id="adv-responsible" onchange="runAdvancedSearch()">
+                            <option value="">-- គ្រប់អ្នកទទួលខុសត្រូវ --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="alert alert-info d-flex align-items-center justify-content-between" role="alert">
+                    <div>
+                        <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                        <span>លទ្ធផលស្វែងរកប្រទះឃើញ: <strong id="adv-count">0</strong> របាយការណ៍</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" onclick="runAdvancedSearch()"><i class="bi bi-arrow-repeat"></i> ធ្វើបច្ចុប្បន្នភាព</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ខែ</th>
+                                <th>ផែនការ</th>
+                                <th>ឈ្មោះក្រុម</th>
+                                <th>ឈ្មោះសាលា</th>
+                                <th>អ្នកទទួលខុសត្រូវ</th>
+                                <th>លេខទូរស័ព្ទ</th>
+                                <th>មើលព័ត៌មាន</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adv-results-body">
+                            <!-- JS populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 5: ANALYTICS ================= -->
+        <div id="tab-analytics" class="tab-content-item d-none">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <div class="custom-card p-3">
+                        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person-badge me-2"></i>របាយការណ៍តាមអ្នកទទួលខុសត្រូវ</h6>
+                        <ul class="list-group list-group-flush" id="responsible-stats-list">
+                            <!-- JS Populated -->
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="custom-card p-3">
+                        <h6 class="fw-bold text-success mb-3"><i class="bi bg-building me-2"></i>របាយការណ៍តាមសាលា / អង្គភាព</h6>
+                        <ul class="list-group list-group-flush" id="school-stats-list">
+                            <!-- JS Populated -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 6: DATABASE SCHEMA & PHP CODE DOCS ================= -->
+        <div id="tab-docs" class="tab-content-item d-none">
+            <div class="custom-card p-4">
+                <h5 class="fw-bold text-primary mb-3"><i class="bi bi-journal-code me-2"></i>ឯកសារ Database Schema (11 Columns) & PHP Code</h5>
+                
+                <ul class="nav nav-tabs mb-3" id="docsTab" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" id="doc-sys-tab" data-bs-toggle="tab" data-bs-target="#doc-sys" type="button">1. វិភាគប្រព័ន្ធ (11 Columns)</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="doc-db-tab" data-bs-toggle="tab" data-bs-target="#doc-db" type="button">2. MySQL Database Schema</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="doc-backend-tab" data-bs-toggle="tab" data-bs-target="#doc-backend" type="button">3. PHP 8 OOP Controller Code</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="docsTabContent">
+                    <!-- 1. System Analysis -->
+                    <div class="tab-pane fade show active" id="doc-sys" role="tabpanel">
+                        <div class="p-3 bg-light rounded">
+                            <h6 class="fw-bold text-dark">ការវិភាគតម្រូវការប្រព័ន្ធតាម Column ទាំង ១១</h6>
+                            <p>ប្រព័ន្ធនេះរៀបចំឡើងជាពិសេសសម្រាប់ **លោក ខុន ចាន់ឌី** ដោយរួមបញ្ចូល Columns ទាំង ១១៖</p>
+                            <ol class="lh-lg">
+                                <li><strong>Column 1 (month_name):</strong> ខែនៃការចុះអនុវត្តការងារ</li>
+                                <li><strong>Column 2 (action_plan):</strong> ផែនការសកម្មភាព ឬផែនការការងារ</li>
+                                <li><strong>Column 3 (group_name):</strong> ឈ្មោះក្រុម ឬក្រុមការងារចុះផ្ទាល់</li>
+                                <li><strong>Column 4 (nomination):</strong> ឧទ្ទេសនាម ឬសមាសភាពដឹកនាំ</li>
+                                <li><strong>Column 5 (school_name):</strong> ឈ្មោះសាលារៀន ឬអង្គភាពគោលដៅ</li>
+                                <li><strong>Column 6 (summary_report):</strong> របាយការណ៍សង្ខេបអំពីលទ្ធផល</li>
+                                <li><strong>Column 7 (classroom_observation):</strong> ទិន្នន័យសង្កេតការបង្រៀន និងរៀនតាមថ្នាក់</li>
+                                <li><strong>Column 8 (data_table):</strong> តារាងទិន្នន័យ ឬរបកគំហើញសំខាន់ៗ</li>
+                                <li><strong>Column 9 (responsible_person):</strong> ឈ្មោះអ្នកទទួលខុសត្រូវ</li>
+                                <li><strong>Column 10 (phone_number):</strong> លេខទូរស័ព្ទទំនាក់ទំនង</li>
+                                <li><strong>Column 11 (task_allocation):</strong> បំណែងចែកភារកិច្ច និងការទទួលខុសត្រូវ</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <!-- 2. DB Schema -->
+                    <div class="tab-pane fade" id="doc-db" role="tabpanel">
+                        <div class="p-3">
+                            <h6 class="fw-bold">២.១ MySQL Database Table (`reports`)</h6>
+                            <div class="code-block mb-3">
+<pre><code>CREATE TABLE `reports` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `month_name` VARCHAR(50) NOT NULL,            -- Col 1: ខែ
+  `action_plan` VARCHAR(255) NOT NULL,           -- Col 2: ផែនការ
+  `group_name` VARCHAR(100) NOT NULL,            -- Col 3: ឈ្មោះក្រុម
+  `nomination` VARCHAR(255) NOT NULL,            -- Col 4: ឧទ្ទេសនាម
+  `school_name` VARCHAR(255) NOT NULL,            -- Col 5: ឈ្មោះសាលា
+  `summary_report` TEXT NOT NULL,                -- Col 6: របាយការណ៍សង្ខេប
+  `classroom_observation` TEXT,                 -- Col 7: ទិន្នន័យសង្កេតថ្នាក់
+  `data_table` TEXT,                            -- Col 8: តារាងទិន្នន័យ
+  `responsible_person` VARCHAR(100) NOT NULL,   -- Col 9: ឈ្មោះអ្នកទទួលខុសត្រូវ
+  `phone_number` VARCHAR(50) NOT NULL,           -- Col 10: លេខទូរស័ព្ទ
+  `task_allocation` TEXT NOT NULL,               -- Col 11: បំណែងចែកភារកិច្ច
+  `created_by` INT,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Backend PHP Code -->
+                    <div class="tab-pane fade" id="doc-backend" role="tabpanel">
+                        <div class="p-3">
+                            <h6 class="fw-bold">៣.១ PHP 8 Class (CRUD with PDO Prepared Statement)</h6>
+                            <div class="code-block">
+<pre><code>&lt;?php
+class CustomReportController {
+    private $pdo;
+
+    public function __construct($pdoConnection) {
+        $this->pdo = $pdoConnection;
+    }
+
+    // Update Report if user enters incorrect data (Edit functionality)
+    public function updateReport($id, $data) {
+        $sql = "UPDATE reports SET 
+                    month_name = :month_name,
+                    action_plan = :action_plan,
+                    group_name = :group_name,
+                    nomination = :nomination,
+                    school_name = :school_name,
+                    summary_report = :summary_report,
+                    classroom_observation = :classroom_observation,
+                    data_table = :data_table,
+                    responsible_person = :responsible_person,
+                    phone_number = :phone_number,
+                    task_allocation = :task_allocation
+                WHERE id = :id";
+        
+        $stmt = $this->pdo->prepare($sql);
+        $data[':id'] = $id;
+        return $stmt->execute($data);
+    }
+}
+?&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Add / Edit Report Modal (Contains all 11 Columns) -->
+    <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold" id="modalReportTitle"><i class="bi bi-pencil-square me-2"></i>បញ្ចូល / កែប្រែ របាយការណ៍ (១១ Columns)</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="reportForm" onsubmit="saveReport(event)">
+                    <div class="modal-body">
+                        <input type="hidden" id="report-id">
+                        
+                        <!-- Section 1: ព័ត៌មានទូទៅ និងទីតាំង -->
+                        <div class="modal-section-title"><i class="bi bi-info-circle me-1"></i> ផ្នែកទី ១: ព័ត៌មានទូទៅ, ផែនការ និងទីតាំង (Col 1, 2, 3, 4, 5)</div>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 1: ខែ <span class="text-danger">*</span></label>
+                                <select class="form-select" id="col-month" required>
+                                    <option value="មករា (January)">មករា (January)</option>
+                                    <option value="កុម្ភៈ (February)">កុម្ភៈ (February)</option>
+                                    <option value="មីនា (March)">មីនា (March)</option>
+                                    <option value="មេសា (April)">មេសា (April)</option>
+                                    <option value="ឧសភា (May)">ឧសភា (May)</option>
+                                    <option value="មិថុនា (June)">មិថុនា (June)</option>
+                                    <option value="កក្កដា (July)" selected>កក្កដា (July)</option>
+                                    <option value="សីហា (August)">សីហា (August)</option>
+                                    <option value="កញ្ញា (September)">កញ្ញា (September)</option>
+                                    <option value="តុលា (October)">តុលា (October)</option>
+                                    <option value="វិច្ឆិកា (November)">វិច្ឆិកា (November)</option>
+                                    <option value="ធ្នូ (December)">ធ្នូ (December)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-8">
+                                <label class="form-label fw-semibold">Column 2: ផែនការ <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="col-plan" required placeholder="បញ្ចូលឈ្មោះផែនការសកម្មភាព...">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 3: ឈ្មោះក្រុម <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="col-group" required placeholder="ឧ. ក្រុមទី១, ក្រុមជំនាញ A">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 4: ឧទ្ទេសនាម <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="col-nomination" required placeholder="បញ្ចូលឈ្មោះអ្នកឧទ្ទេសនាម/ដឹកនាំ...">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 5: ឈ្មោះសាលា <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="col-school" required placeholder="បញ្ចូលឈ្មោះសាលារៀន ឬអង្គភាព...">
+                            </div>
+                        </div>
+
+                        <!-- Section 2: ខ្លឹមសារ និងទិន្នន័យសង្កេត -->
+                        <div class="modal-section-title"><i class="bi bi-file-text me-1"></i> ផ្នែកទី ២: របាយការណ៍ និងទិន្នន័យសង្កេត (Col 6, 7, 8)</div>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 6: របាយការណ៍សង្ខេប <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="col-summary" rows="3" required placeholder="បញ្ចូលសេចក្តីសង្ខេបរបាយការណ៍..."></textarea>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 7: ទិន្នន័យសង្កេតថ្នាក់</label>
+                                <textarea class="form-control" id="col-observation" rows="3" placeholder="បញ្ចូលលទ្ធផលសង្កេតថ្នាក់រៀន..."></textarea>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 8: តារាងទិន្នន័យ</label>
+                                <textarea class="form-control" id="col-datatable" rows="3" placeholder="បញ្ចូលតារាងទិន្នន័យ ឬសន្ទស្សន៍សំខាន់ៗ..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: អ្នកទទួលខុសត្រូវ និងបំណែងចែក -->
+                        <div class="modal-section-title"><i class="bi bi-person-lines-fill me-1"></i> ផ្នែកទី ៣: អ្នកទទួលខុសត្រូវ និងបំណែងចែកភារកិច្ច (Col 9, 10, 11)</div>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 9: ឈ្មោះអ្នកទទួលខុសត្រូវ <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="col-responsible" required placeholder="បញ្ចូលឈ្មោះអ្នកទទួលខុសត្រូវ...">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 10: លេខទូរស័ព្ទ <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="col-phone" required placeholder="ឧ. 012 345 678">
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Column 11: បំណែងចែកភារកិច្ច <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="col-tasks" rows="2" required placeholder="ពិពណ៌នាអំពីបំណែងចែកភារកិច្ច..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">បោះបង់</button>
+                        <button type="submit" class="btn btn-primary fw-semibold"><i class="bi bi-save me-1"></i> រក្សាទុកទិន្នន័យ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold" id="userModalTitle"><i class="bi bi-person-plus me-2"></i>បង្កើត User ថ្មី</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="userForm" onsubmit="saveUser(event)">
+                    <div class="modal-body">
+                        <input type="hidden" id="user-id">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ឈ្មោះពេញ</label>
+                            <input type="text" class="form-control" id="user-fullname" required placeholder="ឧ. លោក ខុន ចាន់ឌី">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">អ៊ីមែល</label>
+                            <input type="email" class="form-control" id="user-email" required placeholder="example@domain.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">តួនាទី (Role)</label>
+                            <select class="form-select" id="user-role" required>
+                                <option value="Admin">Admin</option>
+                                <option value="Report Writer">Report Writer</option>
+                                <option value="Viewer">Viewer</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">បោះបង់</button>
+                        <button type="submit" class="btn btn-success fw-semibold"><i class="bi bi-check-circle me-1"></i> រក្សាទុក User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View 11 Columns Detail Modal -->
+    <div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-text me-2"></i>ព័ត៌មានលម្អិតរបាយការណ៍ (១១ Columns ពេញលេញ)</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="detailModalBody">
+                    <!-- Dynamic 11 Columns Detail Output -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">បិទ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Engine -->
+    <script>
+        // Data Store containing all 11 Columns requested by user
+        let reportsData = [
+            {
+                id: 1,
+                month_name: "កក្កដា (July)",                          // Col 1
+                action_plan: "ផែនការចុះគាំទ្រគរុកោសល្យ និងអធិការកិច្ចថ្នាក់រៀន", // Col 2
+                group_name: "ក្រុមទី១ - ព័ត៌មានវិទ្យា",                // Col 3
+                nomination: "លោក ខុន ចាន់ឌី (ប្រធានក្រុម)",               // Col 4
+                school_name: "វិទ្យាល័យ ព្រះស៊ីសុវត្ថិ",                   // Col 5
+                summary_report: "បានចុះពិនិត្យការបង្រៀនផ្ទាល់ និងជួយជ្រោមជ្រែងគ្រូបង្រៀនលើការប្រើប្រាស់បច្ចេកវិទ្យា។", // Col 6
+                classroom_observation: "ថ្នាក់រៀនមានសម្ភារឧបទេសគ្រប់គ្រាន់ សិស្សានុសិស្សចូលរួមសកម្មភាពយ៉ាងល្អ ៨៥%។", // Col 7
+                data_table: "ថ្នាក់រៀនសង្កេត: ៥, គ្រូបង្រៀន: ១២ នាក់, សិស្សសរុប: ២៤០ នាក់", // Col 8
+                responsible_person: "លោក ខុន ចាន់ឌី",                  // Col 9
+                phone_number: "012 888 999",                         // Col 10
+                task_allocation: "ដឹកនាំការសង្កេតថ្នាក់ សន្សំទិន្នន័យ និងរៀបចំរបាយការណ៍បូកសរុបជូនថ្នាក់ដឹកនាំ" // Col 11
+            },
+            {
+                id: 2,
+                month_name: "កក្កដា (July)",                          // Col 1
+                action_plan: "ផែនការវាយតម្លៃការគ្រប់គ្រង និងរដ្ឋបាលសាលារៀន", // Col 2
+                group_name: "ក្រុមទី២ - រដ្ឋបាល",                      // Col 3
+                nomination: "លោកស្រី សុក សុជាតា",                     // Col 4
+                school_name: "សាលាបឋមសិក្សា ហ៊ុន សែន ចាក់អង្រែ",       // Col 5
+                summary_report: "ការរៀបចំឯកសាររដ្ឋបាល និងបញ្ជីអវត្តមានសិស្សមានភាពត្រឹមត្រូវតាមស្ដង់ដារ។", // Col 6
+                classroom_observation: "ការគ្រប់គ្រងវិន័យថ្នាក់រៀនល្អប្រសើរ គ្រូមានកិច្ចតែងការបង្រៀនត្រឹមត្រូវ។", // Col 7
+                data_table: "ថ្នាក់រៀនសង្កេត: ៨, គ្រូបង្រៀន: ១៦ នាក់, សិស្សសរុប: ៣២០ នាក់", // Col 8
+                responsible_person: "លោកស្រី សុក សុជាតា",              // Col 9
+                phone_number: "011 222 333",                         // Col 10
+                task_allocation: "ត្រួតពិនិត្យឯកសាររដ្ឋបាល និងបញ្ជីវត្តមានគ្រូ-សិស្ស" // Col 11
+            },
+            {
+                id: 3,
+                month_name: "មិថុនា (June)",                          // Col 1
+                action_plan: "ផែនការអភិវឌ្ឍន៍បណ្ណាល័យ និងការអានរបស់សិស្ស",  // Col 2
+                group_name: "ក្រុមទី៣ - បណ្ណាល័យ",                     // Col 3
+                nomination: "លោក គង់ ចាន់ថន",                         // Col 4
+                school_name: "អនុវិទ្យាល័យ ភ្នំពេញថ្មី",                     // Col 5
+                summary_report: "សិស្សានុសិស្សចូលអានសៀវភៅកើនឡើង ២៥% ធៀបនឹងខែមុន។", // Col 6
+                classroom_observation: "បានចុះសង្កេតម៉ោងអានក្នុងបណ្ណាល័យ សិស្សមានទំនួលខុសត្រូវខ្ពស់។", // Col 7
+                data_table: "ចំនួនសៀវភៅសរុប: ១,៥០០ ក្បាល, សិស្សចូលអាន: ៤៥០ នាក់/សប្តាហ៍", // Col 8
+                responsible_person: "លោក គង់ ចាន់ថន",                  // Col 9
+                phone_number: "097 555 666",                         // Col 10
+                task_allocation: "សម្របសម្រួលជាមួយបណ្ណារក្ស និងរៀបចំតារាងស្ថិតិការអាន" // Col 11
+            }
+        ];
+
+        let usersData = [
+            { id: 1, name: "លោក ខុន ចាន់ឌី", email: "chandy.khun@rms.gov.kh", role: "Admin", status: "Active" },
+            { id: 2, name: "លោកស្រី សុក សុជាតា", email: "socheata@rms.gov.kh", role: "Report Writer", status: "Active" },
+            { id: 3, name: "លោក គង់ ចាន់ថន", email: "chanthorn@rms.gov.kh", role: "Report Writer", status: "Active" },
+            { id: 4, name: "លោក លឹម វណ្ណៈ", email: "vannak@rms.gov.kh", role: "Viewer", status: "Active" }
+        ];
+
+        let currentRole = "Admin";
+        let monthlyChartInstance = null;
+        let groupChartInstance = null;
+
+        // Initialize App on DOM Load
+        document.addEventListener('DOMContentLoaded', () => {
+            initDashboard();
+            renderReportsTable(reportsData);
+            renderUsersTable();
+            populateSearchDropdowns();
+            updateRolePermissions();
+            document.getElementById('print-date').innerText = new Date().toLocaleDateString('km-KH');
+        });
+
+        function changeRole(role) {
+            currentRole = role;
+            updateRolePermissions();
+            alert(`លោកអ្នកបានផ្លាស់ប្តូរតួនាទីទៅជា: ${role}`);
+        }
+
+        function updateRolePermissions() {
+            const btnAddReport = document.getElementById('btn-add-report');
+            const btnAddUser = document.getElementById('btn-add-user');
+
+            if (currentRole === 'Viewer') {
+                if (btnAddReport) btnAddReport.classList.add('d-none');
+                if (btnAddUser) btnAddUser.classList.add('d-none');
+            } else {
+                if (btnAddReport) btnAddReport.classList.remove('d-none');
+                if (btnAddUser) btnAddUser.classList.remove('d-none');
+            }
+
+            renderReportsTable(reportsData);
+        }
+
+        // Navigation Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content-item').forEach(el => el.classList.add('d-none'));
+            document.querySelectorAll('.nav-link-custom').forEach(el => el.classList.remove('active'));
+
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('d-none');
+
+            const titles = {
+                'dashboard': 'ផ្ទាំងបញ្ជាដើម (Dashboard)',
+                'reports': 'គ្រប់គ្រងរបាយការណ៍ (១១ Columns)',
+                'users': 'គ្រប់គ្រងអ្នកប្រើប្រាស់',
+                'search': 'ស្វែងរក & ត្រងទិន្នន័យ',
+                'analytics': 'វិភាគ & ស្ថិតិ',
+                'docs': 'ឯកសារ Database & PHP Source Code'
+            };
+            document.getElementById('page-title').innerText = titles[tabId] || 'ប្រព័ន្ធគ្រប់គ្រងរបាយការណ៍';
+
+            if (tabId === 'analytics') renderAnalyticsView();
+            if (tabId === 'search') runAdvancedSearch();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        function initDashboard() {
+            document.getElementById('stat-total-reports').innerText = reportsData.length;
+            document.getElementById('stat-total-writers').innerText = usersData.length;
+            
+            const schoolsCount = [...new Set(reportsData.map(r => r.school_name))].length;
+            document.getElementById('stat-total-schools').innerText = schoolsCount;
+
+            // Render Recent Reports
+            const recentBody = document.getElementById('recent-reports-body');
+            recentBody.innerHTML = '';
+            
+            reportsData.slice(0, 5).forEach(rep => {
+                recentBody.innerHTML += `
+                    <tr>
+                        <td><span class="badge bg-primary">${rep.month_name}</span></td>
+                        <td class="fw-semibold text-dark">${rep.action_plan}</td>
+                        <td><span class="badge bg-info text-dark">${rep.group_name}</span></td>
+                        <td>${rep.school_name}</td>
+                        <td><i class="bi bi-person me-1"></i>${rep.responsible_person}</td>
+                        <td><i class="bi bi-telephone me-1"></i>${rep.phone_number}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info" onclick="viewDetail(${rep.id})"><i class="bi bi-eye"></i> មើល</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            renderCharts();
+        }
+
+        function renderCharts() {
+            const ctxMonthly = document.getElementById('monthlyChart').getContext('2d');
+            const ctxGroup = document.getElementById('groupChart').getContext('2d');
+
+            if (monthlyChartInstance) monthlyChartInstance.destroy();
+            if (groupChartInstance) groupChartInstance.destroy();
+
+            // Monthly Bar Chart
+            monthlyChartInstance = new Chart(ctxMonthly, {
+                type: 'bar',
+                data: {
+                    labels: ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'],
+                    datasets: [{
+                        label: 'ចំនួនរបាយការណ៍',
+                        data: [1, 2, 2, 1, 3, 4, reportsData.length, 0, 0, 0, 0, 0],
+                        backgroundColor: '#1e3a8a',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Group Donut Chart
+            groupChartInstance = new Chart(ctxGroup, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ក្រុមព័ត៌មានវិទ្យា', 'ក្រុមរដ្ឋបាល', 'ក្រុមបណ្ណាល័យ'],
+                    datasets: [{
+                        data: [5, 3, 2],
+                        backgroundColor: ['#1e3a8a', '#0d9488', '#f59e0b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function renderReportsTable(data) {
+            const tbody = document.getElementById('all-reports-body');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="13" class="text-center text-muted py-4">ពុំមានទិន្នន័យរបាយការណ៍ឡើយ</td></tr>`;
+                return;
+            }
+
+            data.forEach((item, index) => {
+                let actionBtns = `
+                    <button class="btn btn-sm btn-info text-white" onclick="viewDetail(${item.id})" title="មើលព័ត៌មានលម្អិត"><i class="bi bi-eye"></i></button>
+                `;
+
+                // Admin or Writer can Edit
+                if (currentRole === 'Admin' || (currentRole === 'Report Writer' && item.responsible_person.includes('ខុន ចាន់ឌី'))) {
+                    actionBtns += `
+                        <button class="btn btn-sm btn-warning text-dark ms-1" onclick="editReport(${item.id})" title="កែប្រែ (Edit) ពេលបញ្ចូលខុស"><i class="bi bi-pencil"></i></button>
+                    `;
+                }
+
+                if (currentRole === 'Admin') {
+                    actionBtns += `
+                        <button class="btn btn-sm btn-danger ms-1" onclick="deleteReport(${item.id})" title="លុប"><i class="bi bi-trash"></i></button>
+                    `;
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-bold">${index + 1}</td>
+                        <td><span class="badge bg-primary-subtle text-primary">${item.month_name}</span></td>
+                        <td class="fw-semibold text-dark">${item.action_plan}</td>
+                        <td><span class="badge bg-light text-dark border">${item.group_name}</span></td>
+                        <td>${item.nomination}</td>
+                        <td class="fw-semibold text-navy">${item.school_name}</td>
+                        <td><small class="text-truncate d-inline-block" style="max-width: 150px;">${item.summary_report}</small></td>
+                        <td><small class="text-truncate d-inline-block" style="max-width: 140px;">${item.classroom_observation || '-'}</small></td>
+                        <td><small class="text-truncate d-inline-block" style="max-width: 140px;">${item.data_table || '-'}</small></td>
+                        <td><i class="bi bi-person me-1"></i>${item.responsible_person}</td>
+                        <td><a href="tel:${item.phone_number}" class="text-decoration-none">${item.phone_number}</a></td>
+                        <td><small class="text-truncate d-inline-block" style="max-width: 140px;">${item.task_allocation}</small></td>
+                        <td class="no-print text-center">${actionBtns}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openReportModal() {
+            document.getElementById('reportForm').reset();
+            document.getElementById('report-id').value = '';
+            document.getElementById('modalReportTitle').innerHTML = `<i class="bi bi-file-earmark-plus me-2"></i>បញ្ចូលរបាយការណ៍ថ្មី (១១ Columns)`;
+            document.getElementById('col-responsible').value = 'លោក ខុន ចាន់ឌី';
+            document.getElementById('col-phone').value = '012 888 999';
+            const modal = new bootstrap.Modal(document.getElementById('reportModal'));
+            modal.show();
+        }
+
+        function saveReport(e) {
+            e.preventDefault();
+            const id = document.getElementById('report-id').value;
+            const month_name = document.getElementById('col-month').value;
+            const action_plan = document.getElementById('col-plan').value;
+            const group_name = document.getElementById('col-group').value;
+            const nomination = document.getElementById('col-nomination').value;
+            const school_name = document.getElementById('col-school').value;
+            const summary_report = document.getElementById('col-summary').value;
+            const classroom_observation = document.getElementById('col-observation').value;
+            const data_table = document.getElementById('col-datatable').value;
+            const responsible_person = document.getElementById('col-responsible').value;
+            const phone_number = document.getElementById('col-phone').value;
+            const task_allocation = document.getElementById('col-tasks').value;
+
+            if (id) {
+                // Edit / Update existing report
+                const index = reportsData.findIndex(r => r.id == id);
+                if (index !== -1) {
+                    reportsData[index] = { 
+                        ...reportsData[index], 
+                        month_name, action_plan, group_name, nomination, school_name, 
+                        summary_report, classroom_observation, data_table, 
+                        responsible_person, phone_number, task_allocation 
+                    };
+                }
+            } else {
+                // Create new report
+                const newReport = {
+                    id: Date.now(),
+                    month_name, action_plan, group_name, nomination, school_name, 
+                    summary_report, classroom_observation, data_table, 
+                    responsible_person, phone_number, task_allocation
+                };
+                reportsData.unshift(newReport);
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('reportModal')).hide();
+            renderReportsTable(reportsData);
+            populateSearchDropdowns();
+            initDashboard();
+            alert("ទិន្នន័យត្រូវបានរក្សាទុក/កែប្រែ ដោយជោគជ័យ!");
+        }
+
+        function editReport(id) {
+            const rep = reportsData.find(r => r.id === id);
+            if (!rep) return;
+
+            document.getElementById('report-id').value = rep.id;
+            document.getElementById('col-month').value = rep.month_name;
+            document.getElementById('col-plan').value = rep.action_plan;
+            document.getElementById('col-group').value = rep.group_name;
+            document.getElementById('col-nomination').value = rep.nomination;
+            document.getElementById('col-school').value = rep.school_name;
+            document.getElementById('col-summary').value = rep.summary_report;
+            document.getElementById('col-observation').value = rep.classroom_observation;
+            document.getElementById('col-datatable').value = rep.data_table;
+            document.getElementById('col-responsible').value = rep.responsible_person;
+            document.getElementById('col-phone').value = rep.phone_number;
+            document.getElementById('col-tasks').value = rep.task_allocation;
+
+            document.getElementById('modalReportTitle').innerHTML = `<i class="bi bi-pencil-square me-2"></i>កែប្រែទិន្នន័យរបាយការណ៍ (Edit Report)`;
+            const modal = new bootstrap.Modal(document.getElementById('reportModal'));
+            modal.show();
+        }
+
+        function deleteReport(id) {
+            if (confirm("តើលោកអ្នកប្រាកដថានឹងលុបរបាយការណ៍នេះ?")) {
+                reportsData = reportsData.filter(r => r.id !== id);
+                renderReportsTable(reportsData);
+                populateSearchDropdowns();
+                initDashboard();
+            }
+        }
+
+        function viewDetail(id) {
+            const rep = reportsData.find(r => r.id === id);
+            if (!rep) return;
+
+            const body = document.getElementById('detailModalBody');
+            body.innerHTML = `
+                <div class="card border-0 shadow-sm p-3 mb-3 bg-light">
+                    <div class="row g-3">
+                        <div class="col-md-6"><strong>Column 1: ខែ:</strong> <span class="badge bg-primary fs-6">${rep.month_name}</span></div>
+                        <div class="col-md-6"><strong>Column 3: ឈ្មោះក្រុម:</strong> <span class="badge bg-info text-dark fs-6">${rep.group_name}</span></div>
+                        <div class="col-12"><strong>Column 2: ផែនការ:</strong> <p class="mb-0 fw-bold text-dark fs-6">${rep.action_plan}</p></div>
+                        <div class="col-md-6"><strong>Column 4: ឧទ្ទេសនាម:</strong> ${rep.nomination}</div>
+                        <div class="col-md-6"><strong>Column 5: ឈ្មោះសាលា:</strong> <span class="fw-bold text-primary">${rep.school_name}</span></div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm p-3 mb-3">
+                    <h6 class="fw-bold text-primary border-bottom pb-2"><i class="bi bi-journal-text me-2"></i>ខ្លឹមសាររបាយការណ៍ & ទិន្នន័យសង្កេត</h6>
+                    <div class="mb-3">
+                        <strong>Column 6: របាយការណ៍សង្ខេប:</strong>
+                        <p class="p-2 bg-light rounded mt-1">${rep.summary_report}</p>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Column 7: ទិន្នន័យសង្កេតថ្នាក់:</strong>
+                        <p class="p-2 bg-light rounded mt-1">${rep.classroom_observation || 'គ្មាន'}</p>
+                    </div>
+                    <div>
+                        <strong>Column 8: តារាងទិន្នន័យ:</strong>
+                        <p class="p-2 bg-light rounded mt-1">${rep.data_table || 'គ្មាន'}</p>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm p-3 bg-light">
+                    <h6 class="fw-bold text-success border-bottom pb-2"><i class="bi bi-person-lines-fill me-2"></i>អ្នកទទួលខុសត្រូវ & បំណែងចែកភារកិច្ច</h6>
+                    <div class="row g-2">
+                        <div class="col-md-6"><strong>Column 9: អ្នកទទួលខុសត្រូវ:</strong> ${rep.responsible_person}</div>
+                        <div class="col-md-6"><strong>Column 10: លេខទូរស័ព្ទ:</strong> ${rep.phone_number}</div>
+                        <div class="col-12 mt-2"><strong>Column 11: បំណែងចែកភារកិច្ច:</strong> <p class="p-2 bg-white rounded border mb-0">${rep.task_allocation}</p></div>
+                    </div>
+                </div>
+            `;
+            const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+            modal.show();
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('filter-search').value.toLowerCase();
+            const month = document.getElementById('filter-month').value;
+            const group = document.getElementById('filter-group').value;
+            const resp = document.getElementById('filter-responsible').value;
+
+            const filtered = reportsData.filter(item => {
+                const matchSearch = item.school_name.toLowerCase().includes(search) || 
+                                    item.action_plan.toLowerCase().includes(search) || 
+                                    item.responsible_person.toLowerCase().includes(search);
+                const matchMonth = month ? item.month_name === month : true;
+                const matchGroup = group ? item.group_name === group : true;
+                const matchResp = resp ? item.responsible_person === resp : true;
+
+                return matchSearch && matchMonth && matchGroup && matchResp;
+            });
+
+            renderReportsTable(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-month').value = '';
+            document.getElementById('filter-group').value = '';
+            document.getElementById('filter-responsible').value = '';
+            renderReportsTable(reportsData);
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+
+            usersData.forEach(user => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td class="fw-bold">${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>ការិយាល័យគ្រប់គ្រងរបាយការណ៍</td>
+                        <td><span class="badge bg-primary badge-role">${user.role}</span></td>
+                        <td><span class="badge bg-success">${user.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="alert('កែប្រែ User ID: ${user.id}')"><i class="bi bi-gear"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openUserModal() {
+            document.getElementById('userForm').reset();
+            const modal = new bootstrap.Modal(document.getElementById('userModal'));
+            modal.show();
+        }
+
+        function saveUser(e) {
+            e.preventDefault();
+            const name = document.getElementById('user-fullname').value;
+            const email = document.getElementById('user-email').value;
+            const role = document.getElementById('user-role').value;
+
+            usersData.push({
+                id: usersData.length + 1,
+                name, email, role, status: 'Active'
+            });
+
+            bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+            renderUsersTable();
+            alert("បង្កើត User ថ្មីបានជោគជ័យ!");
+        }
+
+        function populateSearchDropdowns() {
+            const groupFilter = document.getElementById('filter-group');
+            const respFilter = document.getElementById('filter-responsible');
+            const advSchool = document.getElementById('adv-school');
+            const advResp = document.getElementById('adv-responsible');
+
+            const groups = [...new Set(reportsData.map(r => r.group_name))];
+            const resps = [...new Set(reportsData.map(r => r.responsible_person))];
+            const schools = [...new Set(reportsData.map(r => r.school_name))];
+
+            groupFilter.innerHTML = '<option value="">-- គ្រប់ក្រុម --</option>';
+            respFilter.innerHTML = '<option value="">-- គ្រប់អ្នកទទួលខុសត្រូវ --</option>';
+            advSchool.innerHTML = '<option value="">-- គ្រប់សាលា --</option>';
+            advResp.innerHTML = '<option value="">-- គ្រប់អ្នកទទួលខុសត្រូវ --</option>';
+
+            groups.forEach(g => groupFilter.innerHTML += `<option value="${g}">${g}</option>`);
+            resps.forEach(r => {
+                respFilter.innerHTML += `<option value="${r}">${r}</option>`;
+                advResp.innerHTML += `<option value="${r}">${r}</option>`;
+            });
+            schools.forEach(s => advSchool.innerHTML += `<option value="${s}">${s}</option>`);
+        }
+
+        function runAdvancedSearch() {
+            const month = document.getElementById('adv-month').value;
+            const school = document.getElementById('adv-school').value;
+            const resp = document.getElementById('adv-responsible').value;
+
+            const res = reportsData.filter(r => {
+                return (!month || r.month_name === month) &&
+                       (!school || r.school_name === school) &&
+                       (!resp || r.responsible_person === resp);
+            });
+
+            document.getElementById('adv-count').innerText = res.length;
+            const tbody = document.getElementById('adv-results-body');
+            tbody.innerHTML = '';
+
+            res.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><span class="badge bg-primary">${item.month_name}</span></td>
+                        <td>${item.action_plan}</td>
+                        <td>${item.group_name}</td>
+                        <td class="fw-bold">${item.school_name}</td>
+                        <td>${item.responsible_person}</td>
+                        <td>${item.phone_number}</td>
+                        <td><button class="btn btn-sm btn-info text-white" onclick="viewDetail(${item.id})">មើល</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderAnalyticsView() {
+            const respList = document.getElementById('responsible-stats-list');
+            const schoolList = document.getElementById('school-stats-list');
+
+            respList.innerHTML = '';
+            schoolList.innerHTML = '';
+
+            const respCounts = {};
+            reportsData.forEach(r => respCounts[r.responsible_person] = (respCounts[r.responsible_person] || 0) + 1);
+
+            for (let p in respCounts) {
+                respList.innerHTML += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-person-circle me-2 text-primary"></i>${p}</div>
+                        <span class="badge bg-primary rounded-pill">${respCounts[p]} របាយការណ៍</span>
+                    </li>
+                `;
+            }
+
+            const schoolCounts = {};
+            reportsData.forEach(r => schoolCounts[r.school_name] = (schoolCounts[r.school_name] || 0) + 1);
+
+            for (let s in schoolCounts) {
+                schoolList.innerHTML += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bg-building me-2 text-success"></i>${s}</div>
+                        <span class="badge bg-success rounded-pill">${schoolCounts[s]} របាយការណ៍</span>
+                    </li>
+                `;
+            }
+        }
+
+        function exportToExcel() {
+            const worksheetData = reportsData.map((r, idx) => ({
+                'ល.រ': idx + 1,
+                'Col 1: ខែ': r.month_name,
+                'Col 2: ផែនការ': r.action_plan,
+                'Col 3: ឈ្មោះក្រុម': r.group_name,
+                'Col 4: ឧទ្ទេសនាម': r.nomination,
+                'Col 5: ឈ្មោះសាលា': r.school_name,
+                'Col 6: របាយការណ៍សង្ខេប': r.summary_report,
+                'Col 7: ទិន្នន័យសង្កេតថ្នាក់': r.classroom_observation,
+                'Col 8: តារាងទិន្នន័យ': r.data_table,
+                'Col 9: ឈ្មោះអ្នកទទួលខុសត្រូវ': r.responsible_person,
+                'Col 10: លេខទូរស័ព្ទ': r.phone_number,
+                'Col 11: បំណែងចែកភារកិច្ច': r.task_allocation
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "របាយការណ៍ ១១ Columns");
+            XLSX.writeFile(workbook, "Khun_Chandy_11_Columns_Report.xlsx");
+        }
+
+        function printReportList() {
+            window.print();
+        }
+
+        function logout() {
+            alert("លោកអ្នកបានចាកចេញពីប្រព័ន្ធដោយជោគជ័យ!");
+        }
+    </script>
+    
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
